@@ -1,0 +1,44 @@
+{
+  "image": "rust",
+  "reference": [
+    "reference",
+    "harness/c",
+    "bee/reference"
+  ],
+  "skeleton": [
+    "port/src/lib.rs",
+    "harness/rust",
+    "bee/reference/build-unit"
+  ],
+  "units": {
+    "rstrip": {
+      "files": ["port/src/rstrip.rs"],
+      "blank": ["port/blank.rs"],
+      "cases": 3000, "case_bytes": 64, "answer_bytes": 64, "refuses": true
+    },
+    "lskip": {
+      "files": ["port/src/lskip.rs"],
+      "blank": ["port/blank.rs"],
+      "cases": 3000, "case_bytes": 64, "answer_bytes": 64, "refuses": true
+    },
+    "find_chars_or_comment": {
+      "files": ["port/src/find_chars_or_comment.rs"],
+      "blank": ["port/blank.rs"],
+      "cases": 3000, "case_bytes": 65, "answer_bytes": 4, "refuses": true
+    },
+    "parse": {
+      "files": ["port/src/parse.rs"],
+      "blank": ["port/blank.rs"],
+      "cases": 3000, "case_bytes": 400, "answer_bytes": 16384, "refuses": true
+    }
+  },
+  "variants": 3,
+  "runs": 2,
+  "build_seconds": 120,
+  "run_seconds": 20,
+  "reference_seconds": 120,
+  "memory_mb": 1024,
+  "build_processes": 128,
+  "output_mb": 64,
+  "unit_bytes": 65536
+}

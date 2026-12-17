@@ -1,0 +1,30 @@
+#!/bin/sh
+# The reference's side, built in its own container (no candidate's file is here): the reference's driver (with the
+# sanitizers that stop it on a read or a write outside a block or on undefined arithmetic), inih's own ini.c
+# compiled nine times in the settings of its tests, and the generator of cases. Left in /out: reference, generate.
+# (BEE_SRC and BEE_OUT name other folders than /src and /out: bee/check.sh gives them, the judge does not.)
+set -eu
+src="${BEE_SRC:-/src}" out="${BEE_OUT:-/out}"
+work=$(mktemp -d "$out/build.XXXXXX")
+flags="-O1 -g -std=gnu99 -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
+objects=""
+n=0
+for settings in "" "-DINI_MAX_LINE=20" "-DINI_ALLOW_MULTILINE=0" "-DINI_ALLOW_INLINE_COMMENTS=0" \
+                "-DINI_STOP_ON_FIRST_ERROR=1" "-DINI_STOP_ON_FIRST_ERROR=1 -DINI_MAX_LINE=20" \
+                "-DINI_HANDLER_LINENO=1" "-DINI_CALL_HANDLER_ON_NEW_SECTION=1" "-DINI_ALLOW_NO_VALUE=1"; do
+    names="-Dini_parse_stream=bee${n}_stream -Dini_parse_file=bee${n}_file -Dini_parse=bee${n}_parse
+           -Dini_parse_string=bee${n}_string -Dini_parse_string_length=bee${n}_string_length"
+    # shellcheck disable=SC2086
+    cc $flags $settings $names -DVARIANT_NAME=bee_variant_$n -c -o "$work/ini$n.o" "$src/reference/ini.c"
+    # shellcheck disable=SC2086
+    cc $flags $settings $names -DVARIANT_NAME=bee_variant_$n -c -o "$work/variant$n.o" "$src/harness/c/variant.c"
+    objects="$objects $work/ini$n.o $work/variant$n.o"
+    n=$((n + 1))
+done
+cc $flags -c -o "$work/variants.o" "$src/harness/c/variants.c"
+cc $flags -c -o "$work/leaves.o" "$src/harness/c/leaves.c"
+cc $flags -c -o "$work/driver.o" "$src/harness/c/reference_driver.c"
+# shellcheck disable=SC2086
+cc $flags -o "$out/reference" "$work/driver.o" "$work/variants.o" "$work/leaves.o" $objects
+cc -O1 -std=gnu99 -Wall -Wextra -Werror -o "$out/generate" "$src/harness/c/generate.c"
+rm -rf "$work"
