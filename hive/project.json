@@ -39,7 +39,8 @@
   "file_bytes": 65536
  },
  "cutter": {
-  "open": 6
+  "open": 6,
+  "plan_complete": true
  },
  "judge": {
   "kind": "reference",
