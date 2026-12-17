@@ -213,8 +213,16 @@ int main(int argc, char **argv)
         } else {
             unsigned char zero[2] = {'a', 0};
             out_case(out, zero, sizeof zero); written++;
-            for (k = 0; k < ntexts && written < count; k++, written++)
-                out_case(out, (const unsigned char *)list[k], strlen(list[k]));
+            for (k = 0; k < ntexts && written < count; k++, written++) {
+                /* the manifest's bound for these units is 64 bytes of text (and a first byte for the one with a set) */
+                size_t n = strlen(list[k]) > 64 ? 64 : strlen(list[k]);
+                text with;
+                with.length = 0;
+                if (!strcmp(unit, "find_chars_or_comment"))
+                    put(&with, (int)(k % 3));
+                for (i = 0; i < n; i++) put(&with, (unsigned char)list[k][i]);
+                out_case(out, with.bytes, with.length);
+            }
             for (i = written; i < count; i++) {
                 small_text(&t, 64);
                 if (!strcmp(unit, "find_chars_or_comment")) {
