@@ -47,7 +47,7 @@ jobs:
             echo "::error::this workflow runs on the project's default branch alone (${default:-not read}), not on $REF"
             exit 1
           fi
-          if ! [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || [ "$COMMIT" = 2c8d1ac9f15dc2178546362b5d868732fdafe727 ]; then
+          if ! [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || [ "$COMMIT" = 0000000000000000000000000000000000000000 ]; then
             echo "::error::write the commit of Bee-ruche/hive's main this project runs in place of the forty zeros"
             exit 1
           fi
